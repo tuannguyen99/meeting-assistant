@@ -1,0 +1,16 @@
+fastapi==0.115.0
+uvicorn==0.32.0
+python-multipart==0.0.12
+requests==2.32.3
+
+# AI Dependencies (Pinned for compatibility)
+torch==2.3.1
+torchvision==0.18.1
+torchaudio==2.3.1
+transformers==4.46.0
+numpy<2.0
+pandas
+nltk
+
+# WhisperX (Install from git)
+git+https://github.com/m-bain/whisperx.git
