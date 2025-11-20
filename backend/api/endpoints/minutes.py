@@ -36,7 +36,14 @@ def process_meeting_task(file_id: str, minute_id: str):
         # 2. Transcribe
         print("Transcribing...")
         # Instantiate services with current config
-        transcriber = TranscriptionService(model_size=admin_config.get("whisper_model", "tiny"))
+        # Get GPU settings from admin config
+        force_cpu = admin_config.get("force_cpu", False)
+        device = "cpu" if force_cpu else None  # None means auto-detect
+        
+        transcriber = TranscriptionService(
+            model_size=admin_config.get("whisper_model", "tiny"),
+            device=device
+        )
         transcript_result = transcriber.transcribe(file_path)
         
         full_text = ""

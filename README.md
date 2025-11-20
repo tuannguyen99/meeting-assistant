@@ -17,7 +17,8 @@ A local, secure web application designed to record, transcribe, summarize, and t
 - **Node.js** (v18+ recommended).
 - **FFmpeg**: Must be installed and added to system PATH.
 - **Ollama**: Installed and running (`ollama serve`).
-- **GPU (Optional)**: NVIDIA GPU with CUDA recommended for faster processing.
+- **GPU (Optional but Recommended)**: NVIDIA GPU with CUDA support for faster processing.
+  - See [GPU Setup Guide](docs/GPU_SETUP.md) for detailed instructions.
 
 ## Installation
 
@@ -43,10 +44,23 @@ Run the fix script to install Python 3.10 and set up the environment:
     ```
 3.  Install dependencies:
     ```bash
+    # For CPU-only (smaller download)
     pip install torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu
     pip install git+https://github.com/m-bain/whisperx.git
     pip install -r requirements.txt
+    
+    # For GPU support (recommended, ~2-3GB download)
+    pip install torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cu121
+    pip install git+https://github.com/m-bain/whisperx.git
+    pip install -r requirements.txt
     ```
+
+**Option C: GPU Setup (Recommended for NVIDIA GPU users)**
+Run the GPU setup script for automated installation:
+```powershell
+.\setup_gpu.bat
+```
+This will install CUDA-enabled PyTorch and verify GPU detection. See [GPU Setup Guide](docs/GPU_SETUP.md) for details.
 
 ### 2. Frontend Setup
 
@@ -93,8 +107,13 @@ npm install
 
 - **Models**: Go to the Settings page to configure Whisper model size (e.g., `tiny`, `large-v2`) and Ollama model names.
 - **Prompts**: Customize the summarization prompt in Settings.
+- **GPU**: GPU is automatically detected and used if available. To force CPU mode, update the admin config via the API or Settings page.
+  - Check GPU status: `curl http://localhost:8000/api/config/gpu-status`
+  - See [GPU Setup Guide](docs/GPU_SETUP.md) for advanced configuration.
 
 ## Troubleshooting
 
 - **"Could not import module 'Pipeline'"**: This usually means you are using Python 3.13. Please use the `fix_python_version.bat` script to switch to Python 3.10.
 - **Audio not recording**: Ensure you granted microphone permissions and selected "System Audio" in the browser dialog.
+- **GPU not detected**: Run `python check_deps.py` in the backend directory to verify GPU setup. See [GPU Setup Guide](docs/GPU_SETUP.md) for detailed troubleshooting.
+- **Slow transcription**: Consider using GPU acceleration or a smaller Whisper model (e.g., `tiny` instead of `large-v2`).

@@ -4,9 +4,12 @@ python-multipart==0.0.12
 requests==2.32.3
 
 # AI Dependencies (Pinned for compatibility)
+# CUDA-enabled PyTorch (auto-detects GPU, falls back to CPU if not available)
 torch==2.3.1
 torchvision==0.18.1
 torchaudio==2.3.1
+# Note: Install with CUDA support using:
+# pip install torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cu121
 transformers==4.46.0
 numpy<2.0
 pandas
