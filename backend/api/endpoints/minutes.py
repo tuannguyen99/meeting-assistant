@@ -7,6 +7,7 @@ from db import minutes_db, recordings_db
 from services.transcription_service import TranscriptionService
 from services.llm_service import LLMService
 from services.translation_service import TranslationService
+from services.notification_service import NotificationService
 from api.endpoints.config import admin_config, user_config
 
 router = APIRouter()
@@ -73,6 +74,41 @@ def process_meeting_task(file_id: str, minute_id: str):
         minutes_db[minute_id].status = "completed"
         
         print(f"Processing complete for minute {minute_id}")
+
+        # 6. Send Notifications
+        print("Sending notifications...")
+        notifier = NotificationService()
+        
+        # Prepare notification content
+        subject = f"Meeting Minutes: {minutes_db[minute_id].date}"
+        body = f"""
+Meeting Date: {minutes_db[minute_id].date}
+Attendees: {", ".join(minutes_db[minute_id].attendees)}
+
+Discussion:
+{discussion}
+
+Action Items:
+{chr(10).join(action_items) if action_items else "None"}
+"""
+        
+        # Send Webhooks
+        webhook_data = {
+            "event": "meeting_processed",
+            "minute_id": minute_id,
+            "date": minutes_db[minute_id].date,
+            "discussion": discussion,
+            "action_items": action_items
+        }
+        
+        for webhook_url in user_config.get("webhooks", []):
+            notifier.send_webhook(webhook_url, webhook_data)
+            
+        # Send Emails
+        for email in user_config.get("emails", []):
+            notifier.send_email(email, subject, body)
+            
+        print("Notifications sent.")
 
     except Exception as e:
         print(f"Error processing meeting: {e}")
